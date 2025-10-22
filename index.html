@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>EXAMEN, JOSE ALFREDO, GRECIA CLAUDIO 
+    & DANA PAOLA 2742</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<canvas id="myCanvas"></canvas>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "./js/three.module.js",
+      "three/OrbitControls": "./js/OrbitControls.js"
+    }
+  }
+</script>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/OrbitControls';
+  import Calavera from "./objetos/Calavera.js";
+  import Vela from "./objetos/Vela.js";
+  import FLOR from "./objetos/FLOR.js";
+  import FLORR from "./objetos/FLORR.js";
+  import FLORM from "./objetos/FLORM.js";
+  import FLORA from "./objetos/FLORA.js";
+  import MARCO from "./objetos/MARCO.js";
+  import FRUTA from "./objetos/FRUTA.js";
+  import PAN from "./objetos/PAN.js";
+  import TAZA from "./objetos/TAZA.js";
+  import cruz from "./objetos/cruz.js";  // NUEVO: importamos la cruz
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'),
+    antialias: true
+  });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x8); // Morado
+
+  const scene = new THREE.Scene();
+
+  const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 5000);
+  camera.position.set(0, 90, 150);
+  scene.add(camera);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.05;
+
+  var loader = new THREE.TextureLoader();
+  var bgTexture = loader.load('./assets/CIELO.jpg');
+  scene.background = bgTexture;
+
+  // Plano base
+  const baseGeo = new THREE.PlaneGeometry(300, 300);
+  const baseMat = new THREE.MeshStandardMaterial({
+    color: 0x8B4513,
+    side: THREE.DoubleSide
+  });
+  const base = new THREE.Mesh(baseGeo, baseMat);
+  base.rotation.x = -Math.PI / 2;
+  base.position.set(10, -11, 0);
+  scene.add(base);
+
+  // Imagen sobre el plano
+  const geometryImg = new THREE.PlaneGeometry(300, 300);
+  const texturapapel = new THREE.TextureLoader().load("./assets/1.jpg");
+  texturapapel.wrapS = THREE.RepeatWrapping;
+  texturapapel.wrapT = THREE.RepeatWrapping;
+  texturapapel.repeat.set(1, 1);
+
+  const materialImg = new THREE.MeshLambertMaterial({
+    map: texturapapel,
+    transparent: true,
+    side: THREE.DoubleSide
+  });
+
+  const meshImg = new THREE.Mesh(geometryImg, materialImg);
+  meshImg.position.set(10, -10.9, 0);
+  meshImg.rotation.x = -Math.PI / 2;
+  meshImg.castShadow = true;
+  scene.add(meshImg);
+
+  // Cajas
+  const geometryCaja1 = new THREE.BoxGeometry(60, 10, 100);
+  const materialCaja1 = new THREE.MeshLambertMaterial({ color: 0x432918 });
+  const meshCaja1 = new THREE.Mesh(geometryCaja1, materialCaja1);
+  meshCaja1.position.set(0, -6, 0);
+  meshCaja1.receiveShadow = true;
+  scene.add(meshCaja1);
+
+  const geometryCaja2 = new THREE.BoxGeometry(60, 10, 50);
+  const materialCaja2 = new THREE.MeshLambertMaterial({ color: 0x432918 });
+  const meshCaja2 = new THREE.Mesh(geometryCaja2, materialCaja2);
+  meshCaja2.position.set(0, 4, -25);
+  meshCaja2.receiveShadow = true;
+  scene.add(meshCaja2);
+
+  const geometryCaja3 = new THREE.BoxGeometry(60, 10, 100);
+  const materialCaja3 = new THREE.MeshLambertMaterial({ color: 0x432918 });
+  const meshCaja3 = new THREE.Mesh(geometryCaja3, materialCaja3);
+  meshCaja3.position.set(0, -13, 40);
+  meshCaja3.receiveShadow = true;
+  scene.add(meshCaja3);
+
+  // Luces
+  const directionalLight = new THREE.DirectionalLight(0xffffff, 0.1);
+  directionalLight.position.set(10, 20, 10);
+  scene.add(directionalLight);
+
+  // Objetos
+  const escenario01 = Calavera({x:0, y:0, z:0});
+  escenario01.position.set(0,10.5,-17);
+  scene.add(escenario01);
+
+  const escenario02 = Vela({x:0, y:0, z:0});
+  escenario02.position.set(-20,10.5,-5);
+  scene.add(escenario02);
+
+  const escenario03 = Vela({x:0, y:0, z:0});
+  escenario03.position.set(30,10.5,-5);
+  scene.add(escenario03);
+
+  const escenario04 = FLOR({x:0, y:0, z:0});
+  escenario04.position.set(2,1,8);
+  scene.add(escenario04);
+
+  const escenario05 = MARCO({x:0, y:0, z:0});
+  escenario05.position.set(0,35,-40);
+  escenario05.scale.set(3,3,3);
+  scene.add(escenario05);
+
+  const escenario06 = FRUTA({x:0, y:0, z:0});
+  escenario06.position.set(-11,-2,40);
+  escenario06.scale.set(3,3,3);
+  scene.add(escenario06);
+
+  const escenario07 = PAN({x:0, y:0, z:0});
+  escenario07.position.set(-15,1,20);
+  scene.add(escenario07);
+
+  const escenario08 = TAZA({x:0, y:0, z:0});
+  escenario08.position.set(20,10.5,-17);
+  scene.add(escenario08);
+
+  const escenario09 = TAZA({x:0, y:0, z:0});
+  escenario09.position.set(-20,10.5,-17);
+  escenario09.rotation.set(0,3.14,0);
+  scene.add(escenario09);
+
+  const escenario10 = FLOR({x:0, y:0, z:0});
+  escenario10.position.set(20,10.5,-30);
+  scene.add(escenario10);
+
+  const escenario11 = FLOR({x:0, y:0, z:0});
+  escenario11.position.set(0,10.5,-30);
+  scene.add(escenario11);
+
+  const escenario12 = FLOR({x:0, y:0, z:0});
+  escenario12.position.set(-20,10.5,-30);
+  scene.add(escenario12);
+
+  const escenario13 = TAZA({x:0, y:0, z:0});
+  escenario13.position.set(15,1,20);
+  scene.add(escenario13);
+
+  const escenario14 = Vela({x:0, y:0, z:0});
+  escenario14.position.set(-15,-7,80);
+  scene.add(escenario14);
+
+  const escenario15 = Vela({x:0, y:0, z:0});
+  escenario15.position.set(25,-7,80);
+  scene.add(escenario15);
+
+  const escenario16 = FLORR({x:0, y:0, z:0});
+  escenario16.position.set(20,-7,60);
+  scene.add(escenario16);
+
+  const escenario17 = FLORM({x:0, y:0, z:0});
+  escenario17.position.set(0,-7,55);
+  scene.add(escenario17);
+
+  const escenario18 = FLORA({x:0, y:0, z:0});
+  escenario18.position.set(-20,-7,60);
+  scene.add(escenario18);
+
+  const escenario19 = PAN({x:0, y:0, z:0});
+  escenario19.position.set(0,-7,75);
+  scene.add(escenario19);
+
+const cruz1 = cruz({ x: -100, y: -2, z: -20 });
+cruz1.scale.set(1.2, 1.3, 1.3);
+scene.add(cruz1);
+
+const cruz2 = cruz({ x: -70, y: -2, z: -20 });
+cruz2.scale.set(1.2, 1.3, 1.3);
+scene.add(cruz2);
+
+const cruz3 = cruz({ x: 70, y: -2, z: -20 });
+cruz3.scale.set(1.2, 1.3, 1.3);
+scene.add(cruz3);
+
+const cruz4 = cruz({ x: 100, y: -2, z: -20 });
+cruz4.scale.set(1.2, 1.3, 1.3);
+scene.add(cruz4);
+
+  // Render loop
+  function render() {
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+  }
+
+  render();
+
+  // Responsive
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
+</body>
+</html>
+

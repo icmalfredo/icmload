@@ -1,0 +1,143 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Porta Retrato Simple</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #3a3a3a; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<canvas id="myCanvas"></canvas>
+
+<!-- Importmap -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/three.module.js",
+    "three/OrbitControls": "./js/OrbitControls.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/OrbitControls';
+
+// Render
+const renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById('myCanvas'),
+  antialias: true
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x3a3a3a);
+
+// Escena y cámara
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 5, 20);
+scene.add(camera);
+
+// Controles
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+// Luz
+const light = new THREE.PointLight(0xffffff, 1);
+light.position.set(10, 20, 10);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+
+// ======== PORTA RETRATO ========
+
+// Grupo principal
+const frameGroup = new THREE.Group();
+scene.add(frameGroup);
+
+// Medidas del "retrato"
+const photoWidth = 10;
+const photoHeight = 14;
+const frameThickness = 1;
+
+// Plano (la "foto") con textura
+const textureLoader = new THREE.TextureLoader();
+const texture = textureLoader.load('./assets/1.jpg'); // <-- Imagen 2
+
+const photoGeometry = new THREE.PlaneGeometry(photoWidth, photoHeight);
+const photoMaterial = new THREE.MeshStandardMaterial({ map: texture, side: THREE.DoubleSide });
+const photo = new THREE.Mesh(photoGeometry, photoMaterial);
+photo.position.set(0, 0, 0.5);
+frameGroup.add(photo);
+
+// Marco (4 lados con BoxGeometry)
+const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x8b4513 }); // color madera
+
+// Superior
+const topFrame = new THREE.Mesh(
+  new THREE.BoxGeometry(photoWidth + frameThickness * 2, frameThickness, 1),
+  frameMaterial
+);
+topFrame.position.set(0, photoHeight / 2 + frameThickness / 2, 0);
+frameGroup.add(topFrame);
+
+// Inferior
+const bottomFrame = new THREE.Mesh(
+  new THREE.BoxGeometry(photoWidth + frameThickness * 2, frameThickness, 1),
+  frameMaterial
+);
+bottomFrame.position.set(0, -photoHeight / 2 - frameThickness / 2, 0);
+frameGroup.add(bottomFrame);
+
+// Lateral izquierdo
+const leftFrame = new THREE.Mesh(
+  new THREE.BoxGeometry(frameThickness, photoHeight, 1),
+  frameMaterial
+);
+leftFrame.position.set(-photoWidth / 2 - frameThickness / 2, 0, 0);
+frameGroup.add(leftFrame);
+
+// Lateral derecho
+const rightFrame = new THREE.Mesh(
+  new THREE.BoxGeometry(frameThickness, photoHeight, 1),
+  frameMaterial
+);
+rightFrame.position.set(photoWidth / 2 + frameThickness / 2, 0, 0);
+frameGroup.add(rightFrame);
+
+// Soporte trasero
+const standGeometry = new THREE.BoxGeometry(6, 0.5, 2);
+const standMaterial = new THREE.MeshStandardMaterial({ color: 0x222222 });
+const stand = new THREE.Mesh(standGeometry, standMaterial);
+stand.position.set(0, -photoHeight / 2 - 1.5, -1);
+stand.rotation.x = -0.4;
+frameGroup.add(stand);
+
+// Piso
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(50, 50),
+  new THREE.MeshStandardMaterial({ color: 0x2a2a2a, side: THREE.DoubleSide })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -photoHeight / 2 - 3;
+scene.add(floor);
+
+// Ajuste de tamaño
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Render
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+</script>
+</body>
+</html>
+

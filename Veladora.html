@@ -1,0 +1,131 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <title>Veladora</title>
+</head>
+<body>
+<canvas id="myCanvas"></canvas>
+
+<!-- Importmap -->
+<script type="importmap"> 
+{
+  "imports":{
+    "three": "./js/three.module.js",
+    "three/OrbitControls": "./js/OrbitControls.js"
+  }
+}
+</script>
+
+<script type="module"> 
+//🗃️ Mandar llamar a la librería
+import * as THREE from 'three'; 
+import { OrbitControls } from 'three/OrbitControls';
+
+//🕹️ Renderer
+var renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById('myCanvas'),
+  antialias: true,
+});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x1C912);
+
+// 🎬 Escena y 🎥 Cámara
+var scene  = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+scene.add(camera);
+camera.position.set(0, 4, 15);
+
+// Controles
+var controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.05;
+
+
+
+// 🕯️ Grupo Vela
+var vela = new THREE.Group();
+
+// Base de la vela - Cilindro
+var baseVelaGeometry = new THREE.CylinderGeometry(2, 2, 8, 32);
+var baseVelaMaterial = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+var baseVela = new THREE.Mesh(baseVelaGeometry, baseVelaMaterial);
+baseVela.position.set(0, 4, 0);
+vela.add(baseVela);
+
+// Pabilo - Cilindro delgado
+var pabiloGeometry = new THREE.CylinderGeometry(0.1, 0.1, 1, 8);
+var pabiloMaterial = new THREE.MeshBasicMaterial({ color: 0x333333 });
+var pabilo = new THREE.Mesh(pabiloGeometry, pabiloMaterial);
+pabilo.position.set(0, 8.5, 0);
+vela.add(pabilo);
+
+// Llama exterior - Cono
+var llamaExteriorGeometry = new THREE.ConeGeometry(0.8, 2, 16);
+var llamaExteriorMaterial = new THREE.MeshBasicMaterial({ color: 0xFF6600 });
+var llamaExterior = new THREE.Mesh(llamaExteriorGeometry, llamaExteriorMaterial);
+llamaExterior.position.set(0, 9.5, 0);
+vela.add(llamaExterior);
+
+// Llama interior - Cono más pequeño
+var llamaInteriorGeometry = new THREE.ConeGeometry(0.5, 1.5, 16);
+var llamaInteriorMaterial = new THREE.MeshBasicMaterial({ color: 0xFFFF00 });
+var llamaInterior = new THREE.Mesh(llamaInteriorGeometry, llamaInteriorMaterial);
+llamaInterior.position.set(0, 9.2, 0);
+vela.add(llamaInterior);
+
+// Gota de cera - Esfera
+var gotaGeometry = new THREE.SphereGeometry(0.5, 16, 16);
+var gotaMaterial = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+var gota = new THREE.Mesh(gotaGeometry, gotaMaterial);
+gota.position.set(1.5, 6, 0);
+vela.add(gota);
+
+// Plato de la vela - Anillo
+var platoGeometry = new THREE.RingGeometry(3, 4, 32);
+var platoMaterial = new THREE.MeshBasicMaterial({ color: 0xCCCCCC, side: THREE.DoubleSide });
+var plato = new THREE.Mesh(platoGeometry, platoMaterial);
+plato.position.set(0, 0, 0);
+plato.rotation.x = Math.PI / 2;
+vela.add(plato);
+
+// Base del plato - Cilindro plano
+var basePlatoGeometry = new THREE.CylinderGeometry(4, 4, 0.5, 32);
+var basePlatoMaterial = new THREE.MeshBasicMaterial({ color: 0x999999 });
+var basePlato = new THREE.Mesh(basePlatoGeometry, basePlatoMaterial);
+basePlato.position.set(0, -0.25, 0);
+vela.add(basePlato);
+
+// Posicionar y agregar la vela completa a la escena
+vela.position.set(-5, 0, 0); // Puedes ajustar esta posición
+scene.add(vela);
+
+// Variables para animación
+let time = 0;
+
+// Ajuste en resize
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+//🎰🎰Rendering y animación
+requestAnimationFrame(render);
+function render() {
+  //🎶🎶🎶Animación
+  
+
+
+
+
+  //🎮🎮 Actualización de OrbitControls
+  controls.update();
+
+  // Renderizar
+  renderer.render(scene, camera);
+  requestAnimationFrame(render);
+}
+</script>
+</body>
+</html>

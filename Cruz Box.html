@@ -1,0 +1,135 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cruces</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<canvas id="myCanvas"></canvas>
+
+<script type="importmap">
+  {
+    "imports": {
+      "three": "./js/three.module.js",
+      "three/OrbitControls": "./js/OrbitControls.js"
+    }
+  }
+</script>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/OrbitControls';
+
+  // Renderer
+  const renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'),
+    antialias: true
+  });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  // Escena
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x00008B); // Azul fuerte
+
+  // Cámara
+  const camera = new THREE.PerspectiveCamera(
+    70, window.innerWidth / window.innerHeight, 0.1, 1000
+  );
+  camera.position.set(0, 50, 150);
+  scene.add(camera);
+
+  // OrbitControls
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.05;
+
+  // Suelo
+  const sueloGeometry = new THREE.BoxGeometry(500, 2, 500); 
+  const sueloMaterial = new THREE.MeshStandardMaterial({ color: 0x8B4513 }); // Café
+  const suelo = new THREE.Mesh(sueloGeometry, sueloMaterial);
+  suelo.position.y = -12; 
+  scene.add(suelo);
+
+  // Luz ambiental y direccional
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+  scene.add(ambientLight);
+
+  const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+  directionalLight.position.set(50, 100, 50);
+  scene.add(directionalLight);
+
+  // Grupo de cruces
+  const grupoCruces = new THREE.Group();
+
+  function crearCruz() {
+    const cruzGrupo = new THREE.Group();
+
+    // Vertical
+    const vertical = new THREE.Mesh(
+      new THREE.BoxGeometry(4, 20, 4),
+      new THREE.MeshNormalMaterial()
+    );
+
+    // Horizontal
+    const horizontal = new THREE.Mesh(
+      new THREE.BoxGeometry(14, 4, 4),
+      new THREE.MeshNormalMaterial()
+    );
+    horizontal.position.y = 4;
+
+    cruzGrupo.add(vertical);
+    cruzGrupo.add(horizontal);
+
+    return cruzGrupo;
+  }
+
+  // Posiciones de las cruces
+  const posiciones = [
+    [-100, 0, -20],
+    [-70, 0, -20],
+    [70, 0, -20],
+    [100, 0, -20],
+    [-50, 0, 10],
+    [50, 0, 10]
+  ];
+
+  posiciones.forEach(pos => {
+    const cruz = crearCruz();
+    cruz.position.set(...pos);
+    grupoCruces.add(cruz);
+  });
+
+  scene.add(grupoCruces);
+
+  // Render loop
+  function render() {
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+  }
+
+  render();
+
+  // Ajuste al cambiar tamaño de ventana
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

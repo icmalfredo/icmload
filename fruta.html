@@ -1,0 +1,116 @@
+<!DOCTYPE html>  
+<html lang="es"> 
+<head> 
+  <meta charset="UTF-8">
+  <title>Mandarinas y Cañas</title>
+</head>
+<body>
+<canvas id="myCanvas"></canvas>
+
+<script type="importmap"> 
+{
+  "imports":{
+    "three": "./js/three.module.js",
+    "three/OrbitControls": "./js/OrbitControls.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/OrbitControls';
+
+// Renderer
+var renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('myCanvas'), antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x6A0DAD); // fondo morado
+
+// Escena y cámara
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
+camera.position.set(0, 10, 25);
+scene.add(camera);
+
+// Controles
+var controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+// Suelo café
+var sueloGeo = new THREE.PlaneGeometry(60, 60);
+var sueloMat = new THREE.MeshStandardMaterial({ color: 0x8B4513, side: THREE.DoubleSide });
+var suelo = new THREE.Mesh(sueloGeo, sueloMat);
+suelo.rotation.x = Math.PI / 2;
+scene.add(suelo);
+
+// Luz
+var luz = new THREE.DirectionalLight(0xffffff, 1);
+luz.position.set(10, 20, 10);
+scene.add(luz);
+scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+
+// Mandarinas (pirámide)
+var mandarinaMat = new THREE.MeshStandardMaterial({ color: 0xCC6600 });
+var radio = 1;
+
+// Base 4
+var m1 = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 32), mandarinaMat); m1.position.set(-3.3, radio, 0); scene.add(m1);
+var m2 = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 32), mandarinaMat); m2.position.set(-1.1, radio, 0); scene.add(m2);
+var m3 = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 32), mandarinaMat); m3.position.set(1.1, radio, 0); scene.add(m3);
+var m4 = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 32), mandarinaMat); m4.position.set(3.3, radio, 0); scene.add(m4);
+
+// Segunda fila 3
+var m5 = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 32), mandarinaMat); m5.position.set(-2.2, radio*2.1, 0); scene.add(m5);
+var m6 = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 32), mandarinaMat); m6.position.set(0, radio*2.1, 0); scene.add(m6);
+var m7 = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 32), mandarinaMat); m7.position.set(2.2, radio*2.1, 0); scene.add(m7);
+
+// Tercera fila 2
+var m8 = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 32), mandarinaMat); m8.position.set(-1.1, radio*3.2, 0); scene.add(m8);
+var m9 = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 32), mandarinaMat); m9.position.set(1.1, radio*3.2, 0); scene.add(m9);
+
+// Tope 1
+var m10 = new THREE.Mesh(new THREE.SphereGeometry(radio, 32, 32), mandarinaMat); m10.position.set(0, radio*4.3, 0); scene.add(m10);
+
+// 🌾 Cañas horizontales en forma de tache (X en el suelo)
+var canaMat = new THREE.MeshStandardMaterial({ color: 0xC2B280 });
+var largoCana = 8;
+var grosorCana = 0.3;
+
+// Caña 1 horizontal
+var c1 = new THREE.Mesh(new THREE.CylinderGeometry(grosorCana, grosorCana, largoCana, 16), canaMat);
+c1.rotation.z = Math.PI / 2; // completamente horizontal
+c1.position.set(10, 0.5, -2); // sobre el suelo y separada
+scene.add(c1);
+
+// Caña 2 horizontal cruzada
+var c2 = new THREE.Mesh(new THREE.CylinderGeometry(grosorCana, grosorCana, largoCana, 16), canaMat);
+c2.rotation.z = Math.PI / 2; // horizontal
+c2.rotation.y = Math.PI / 4; // cruzada formando X
+c2.position.set(10, 0.5, -2);
+scene.add(c2);
+
+// Ajuste resize
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Render
+function render() {
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(render);
+}
+render();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Taza 3D</title>
+</head>
+<body>
+<canvas id="myCanvas"></canvas>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/three.module.js",
+    "three/OrbitControls": "./js/OrbitControls.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/OrbitControls';
+
+// 🕹️ Renderer
+const renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById('myCanvas'),
+  antialias: true
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x6a0dad);
+
+// 🎬 Escena y cámara
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 8, 25);
+scene.add(camera);
+
+// 💡 Luz
+const luz = new THREE.PointLight(0xffffff, 1.2);
+luz.position.set(20, 30, 20);
+scene.add(luz);
+scene.add(new THREE.AmbientLight(0xaaaaaa));
+
+// 🎮 Controles
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+// ☕ Cuerpo de la taza
+const cuerpoGeo = new THREE.CylinderGeometry(5, 5, 8, 50, 1, false);
+const cuerpoMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+const cuerpo = new THREE.Mesh(cuerpoGeo, cuerpoMat);
+cuerpo.position.y = 4;
+scene.add(cuerpo);
+
+// ☕ Interior (simula el hueco de la taza)
+const interiorGeo = new THREE.CylinderGeometry(4.3, 4.3, 7.6, 50, 1, false);
+const interiorMat = new THREE.MeshStandardMaterial({ color: 0xdedede });
+const interior = new THREE.Mesh(interiorGeo, interiorMat);
+interior.position.y = 4.1;
+scene.add(interior);
+
+// 🍩 Asa (toro)
+const asaGeo = new THREE.TorusGeometry(2.5, 0.5, 16, 100);
+const asaMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+const asa = new THREE.Mesh(asaGeo, asaMat);
+asa.position.set(5, 4, 0);
+asa.rotation.z = Math.PI / 2;
+scene.add(asa);
+
+// 🧺 Base o mesa
+const baseGeo = new THREE.PlaneGeometry(40, 40);
+const baseMat = new THREE.MeshStandardMaterial({ color: 0x8B4513, side: THREE.DoubleSide });
+const base = new THREE.Mesh(baseGeo, baseMat);
+base.rotation.x = -Math.PI / 2;
+scene.add(base);
+
+// 📏 Resize
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// 🌀 Animación
+function render() {
+
+
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(render);
+}
+render();
+</script>
+</body>
+</html>
+
+
